@@ -48,10 +48,13 @@
         </div>
       </div>
 
-      <button id="sound-toggle-btn" class="sound-btn" type="button" aria-pressed="true" title="切換音效開關">
-        <span class="sound-icon" aria-hidden="true">🔊</span>
-        <span class="sound-label">音效開</span>
-      </button>
+      <div class="header-controls">
+        <span id="sync-status" class="sync-badge connecting" role="status" aria-live="polite">🟡 連線中...</span>
+        <button id="sound-toggle-btn" class="sound-btn" type="button" aria-pressed="true" title="切換音效開關">
+          <span class="sound-icon" aria-hidden="true">🔊</span>
+          <span class="sound-label">音效開</span>
+        </button>
+      </div>
     </header>
 
     <!-- Student Switcher Panel -->
@@ -70,6 +73,9 @@
 
     <!-- Five Mission Cards -->
     <main class="missions-section" aria-label="五大英語體驗關卡">
+      <div id="select-prompt-banner" class="select-prompt-banner" role="status">
+        👆 請先在上方點選一個空位號碼牌（No.1～No.15），即可開始蓋章闖關！
+      </div>
       <div id="missions-grid" class="missions-grid"></div>
     </main>
 
@@ -88,8 +94,12 @@
 
     <!-- Low-key Staff Footer -->
     <footer class="app-footer">
-      <button id="reset-all-btn" class="staff-reset-btn" type="button">
-        <span aria-hidden="true">⚙️</span> 工作人員清空所有紀錄
+      <button id="open-admin-btn" class="staff-btn staff-admin-btn" type="button">
+        <span aria-hidden="true">📊</span> 後台名單與統計
+        <span id="history-count-badge" class="count-pill">0人</span>
+      </button>
+      <button id="reset-all-btn" class="staff-btn staff-reset-btn" type="button">
+        <span aria-hidden="true">⚙️</span> 清空本輪紀錄
       </button>
     </footer>
   </div>
@@ -192,9 +202,72 @@
     </div>
   </div>
 
+  <!-- Staff Admin Dashboard Modal -->
+  <div id="admin-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-card admin-modal-card">
+      <div class="admin-head">
+        <h2 id="admin-modal-title" class="admin-title">
+          <span aria-hidden="true">📊</span> 體驗營後台名單與統計
+        </h2>
+        <button id="admin-close-x-btn" class="admin-close-x" type="button" aria-label="關閉後台視窗">✕</button>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card stat-blue">
+          <span class="stat-label">👥 累計參加人數</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-yellow">
+          <span class="stat-label">🏆 已通關（5星）</span>
+          <strong id="stat-completed" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card stat-orange">
+          <span class="stat-label">🎁 已兌換小禮物</span>
+          <strong id="stat-redeemed" class="stat-value">0</strong>
+        </div>
+      </div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>序號</th>
+              <th>名字</th>
+              <th>號碼</th>
+              <th>集星狀態</th>
+              <th>記錄時間</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body">
+            <tr>
+              <td colspan="5" class="admin-empty">目前還沒有體驗紀錄，開始蓋章或填寫名字後會自動記錄在這裡！</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="admin-note">
+        💡 提醒：主畫面的「清空本輪紀錄」只會重置 No.1～No.15 號碼牌供下一輪使用，這裡的累積名單與人數會完整保留。
+      </p>
+
+      <div class="admin-actions">
+        <button id="export-csv-btn" class="action-btn btn-blue btn-sm" type="button">
+          <span aria-hidden="true">📥</span> 匯出 CSV
+        </button>
+        <button id="unlock-all-btn" class="action-btn btn-ghost btn-sm" type="button">
+          <span aria-hidden="true">🔓</span> 解除所有鎖定
+        </button>
+        <button id="clear-history-btn" class="action-btn btn-danger btn-sm" type="button">
+          <span aria-hidden="true">🗑️</span> 清空歷史紀錄
+        </button>
+        <button id="admin-close-btn" class="action-btn btn-orange btn-sm" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
