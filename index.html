@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CATS 集點卡" />
+  <meta name="theme-color" content="#FFFDF4" />
+  <title>CATS 小一英語體驗營：小小探險家集點卡</title>
+
+  <link rel="apple-touch-icon" href="assets/logo.png" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+
+  <!-- Rounded bilingual fonts with graceful offline fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Fredoka:wght@500;600;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Decorative storybook background -->
+  <div class="bg-decor" aria-hidden="true">
+    <span class="cloud cloud-1"></span>
+    <span class="cloud cloud-2"></span>
+    <span class="cloud cloud-3"></span>
+    <span class="sparkle sparkle-1">✦</span>
+    <span class="sparkle sparkle-2">★</span>
+    <span class="sparkle sparkle-3">✦</span>
+    <span class="sparkle sparkle-4">●</span>
+  </div>
+
+  <!-- Full-screen confetti overlay -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="logo-sticker header-logo">
+          <img src="assets/logo.png" alt="Cat's Language Program" draggable="false" />
+        </div>
+        <div class="title-group">
+          <span class="title-pill">CATS English Adventure Camp</span>
+          <h1 class="main-title">CATS 小一英語體驗營：小小探險家集點卡</h1>
+        </div>
+      </div>
+
+      <button id="sound-toggle-btn" class="sound-btn" type="button" aria-pressed="true" title="切換音效開關">
+        <span class="sound-icon" aria-hidden="true">🔊</span>
+        <span class="sound-label">音效開</span>
+      </button>
+    </header>
+
+    <!-- Student Switcher Panel -->
+    <section class="student-panel" aria-label="選擇體驗生">
+      <div class="student-panel-head">
+        <div class="student-head-left">
+          <h2 class="section-label"><span aria-hidden="true">🎒</span> 選擇體驗生</h2>
+          <span id="current-student-label" class="current-badge">目前：No.1 小小探險家</span>
+        </div>
+        <button id="edit-name-btn" class="action-btn btn-orange btn-sm" type="button">
+          <span aria-hidden="true">✏️</span> 修改名字
+        </button>
+      </div>
+      <div id="student-grid" class="student-grid" role="tablist" aria-label="體驗生號碼 1 至 15"></div>
+    </section>
+
+    <!-- Five Mission Cards -->
+    <main class="missions-section" aria-label="五大英語體驗關卡">
+      <div id="missions-grid" class="missions-grid"></div>
+    </main>
+
+    <!-- Progress Star Slots -->
+    <section class="progress-panel" aria-label="集點進度槽">
+      <div class="progress-content">
+        <div class="progress-meta">
+          <span id="progress-text" class="progress-text">加油！收集 5 顆星星就能領取通關證書喔！</span>
+          <button id="view-cert-btn" class="action-btn btn-orange btn-sm hidden" type="button">
+            <span aria-hidden="true">🏆</span> 查看通關證書
+          </button>
+        </div>
+        <div id="star-slots" class="star-slots" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Low-key Staff Footer -->
+    <footer class="app-footer">
+      <button id="reset-all-btn" class="staff-reset-btn" type="button">
+        <span aria-hidden="true">⚙️</span> 工作人員清空所有紀錄
+      </button>
+    </footer>
+  </div>
+
+  <!-- Edit Name Modal -->
+  <div id="name-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="name-modal-title">
+    <div class="modal-card name-modal-card">
+      <div class="modal-ribbon">✏️ 修改英文名字</div>
+      <h2 id="name-modal-title" class="modal-title">幫 <span id="name-modal-number">No.1</span> 寫上英文名字吧！</h2>
+      <form id="name-form" autocomplete="off">
+        <div class="input-row">
+          <input
+            id="student-name-input"
+            type="text"
+            maxlength="16"
+            placeholder="例如：Leo、Chloe"
+            enterkeyhint="done"
+            autocapitalize="words"
+            spellcheck="false"
+          />
+          <button id="clear-name-input-btn" class="clear-input-btn" type="button" title="清除文字" aria-label="清除文字">✕</button>
+        </div>
+        <p class="modal-hint">小提示：按 Enter 可快速儲存；留空則顯示預設探險家名稱。</p>
+        <div class="modal-actions">
+          <button id="name-cancel-btn" class="action-btn btn-ghost" type="button">取消</button>
+          <button id="name-save-btn" class="action-btn btn-blue" type="submit">儲存名字</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Completion Certificate Modal -->
+  <div id="cert-modal" class="modal-backdrop cert-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+    <div class="cert-wrapper">
+      <div class="cert-card">
+        <div class="cert-corner corner-tl" aria-hidden="true">★</div>
+        <div class="cert-corner corner-tr" aria-hidden="true">★</div>
+        <div class="cert-corner corner-bl" aria-hidden="true">★</div>
+        <div class="cert-corner corner-br" aria-hidden="true">★</div>
+
+        <div class="cert-inner">
+          <div class="logo-sticker cert-logo">
+            <img src="assets/logo.png" alt="Cat's Language Program" draggable="false" />
+          </div>
+
+          <p class="cert-eyebrow">Official Explorer Certificate</p>
+          <h2 id="cert-modal-title" class="cert-title">Congratulations!</h2>
+          <p class="cert-subtitle">凱斯英語體驗通關證書</p>
+
+          <div class="cert-award-box">
+            <p class="cert-award-lead">特頒此證書，表揚小小探險家</p>
+            <div id="cert-student-name" class="cert-student-name">No.1 小小探險家</div>
+            <p class="cert-award-desc">勇敢完成五大英語體驗關卡，表現超級棒！</p>
+          </div>
+
+          <div class="cert-stars" aria-label="已獲得 5 顆滿星">
+            <span class="cert-star">★</span>
+            <span class="cert-star">★</span>
+            <span class="cert-star">★</span>
+            <span class="cert-star">★</span>
+            <span class="cert-star">★</span>
+          </div>
+
+          <div class="cert-footer-info">
+            <div class="cert-meta-item">
+              <span class="meta-label">頒發日期 Date</span>
+              <span id="cert-date" class="meta-value">2026/12/30</span>
+            </div>
+            <div class="cert-seal" aria-hidden="true">
+              <span class="seal-top">CATS</span>
+              <span class="seal-main">GREAT<br />JOB!</span>
+            </div>
+            <div class="cert-meta-item">
+              <span class="meta-label">完成徽章 Badges</span>
+              <span class="meta-value">5 / 5 Stars</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-actions">
+        <button id="cert-close-btn" class="action-btn btn-blue btn-lg" type="button">關閉預覽</button>
+        <button id="cert-redeem-btn" class="action-btn btn-orange btn-lg" type="button">
+          <span aria-hidden="true">🎁</span> 兌換小禮物（Reset）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Double-Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card confirm-modal-card">
+      <div id="confirm-icon" class="confirm-icon" aria-hidden="true">🎁</div>
+      <h2 id="confirm-modal-title" class="modal-title">確認執行嗎？</h2>
+      <p id="confirm-modal-message" class="confirm-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" class="action-btn btn-ghost" type="button">再想一下</button>
+        <button id="confirm-ok-btn" class="action-btn btn-orange" type="button">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
